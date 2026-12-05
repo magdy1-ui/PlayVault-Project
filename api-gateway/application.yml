@@ -1,0 +1,69 @@
+server:
+  port: 8080
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowedOriginPatterns: "*"
+            allowedMethods: "*"
+            allowedHeaders: "*"
+      routes:
+        - id: user-service
+          uri: lb://user-service
+          predicates:
+            - Path=/api/auth/**,/api/users/**,/user-service/**
+          filters:
+            - RewritePath=/user-service/(?<s>.*), /$\{s}
+        - id: catalog-service
+          uri: lb://catalog-service
+          predicates:
+            - Path=/api/games/**,/api/categories/**,/api/product-options/**,/catalog-service/**
+          filters:
+            - RewritePath=/catalog-service/(?<s>.*), /$\{s}
+        - id: inventory-service
+          uri: lb://inventory-service
+          predicates:
+            - Path=/api/inventory/**,/inventory-service/**
+          filters:
+            - RewritePath=/inventory-service/(?<s>.*), /$\{s}
+        - id: order-service
+          uri: lb://order-service
+          predicates:
+            - Path=/api/carts/**,/api/orders/**,/api/discounts/**,/api/employee/**,/api/admin/**,/order-service/**
+          filters:
+            - RewritePath=/order-service/(?<s>.*), /$\{s}
+        - id: payment-service
+          uri: lb://payment-service
+          predicates:
+            - Path=/api/payments/**,/payment-service/**
+          filters:
+            - RewritePath=/payment-service/(?<s>.*), /$\{s}
+jwt:
+  secret: ${JWT_SECRET}
+internal:
+  service-token: ${INTERNAL_SERVICE_TOKEN}
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}
+  instance:
+    prefer-ip-address: true
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    persist-authorization: true
+    urls:
+      - name: "1 - user-service"
+        url: /user-service/v3/api-docs
+      - name: "2 - catalog-service"
+        url: /catalog-service/v3/api-docs
+      - name: "3 - inventory-service"
+        url: /inventory-service/v3/api-docs
+      - name: "4 - order-service"
+        url: /order-service/v3/api-docs
+      - name: "5 - payment-service"
+        url: /payment-service/v3/api-docs
