@@ -1,0 +1,28 @@
+server:
+  port: 8084
+spring:
+  application:
+    name: order-service
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+  jpa:
+    hibernate:
+      ddl-auto: update
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}
+  instance:
+    prefer-ip-address: true
+
+order:
+  expiry-minutes: ${ORDER_EXPIRY_MINUTES:15}
+gateway:
+  public-url: ${GATEWAY_PUBLIC_URL:http://localhost:8080}
+springdoc:
+  paths-to-exclude: /internal/**
+
+internal:
+  service-token: ${INTERNAL_SERVICE_TOKEN}
